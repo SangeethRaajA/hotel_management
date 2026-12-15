@@ -5,7 +5,7 @@ import Room from './main/room.view';
 import Category from './main/category.view';
 import Home from './main/home.view';
 import Nav from './segment/Nav';
-import AddRoom from './controller/addRoom';
+import AddRoom from './controller/AddRoom';
 
 const Routes = () => {
     return (

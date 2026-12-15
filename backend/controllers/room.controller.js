@@ -1,78 +1,56 @@
 const Room = require('../models/room.model');
 
-//add new room
-exports.createRoom = (req, res) => {
-    const room = new Room(req.body);
-    room.save((err, data) => {
-        if (err) {
-            return res.status(400).json({
-                error: "error"
-            });
-        }
-        res.json({data});
-    });
+exports.createRoom = async (req, res) => {
+    try {
+        const room = new Room(req.body);
+        const data = await room.save();
+        return res.json({ data });
+    } catch {
+        return res.status(400).json({ error: 'error' });
+    }
 };
 
-exports.read = (req, res) => {
-    return res.json(req.category);
+exports.read = (req, res) => res.json(req.category);
+
+exports.remove = async (req, res) => {
+    try {
+        await req.room.deleteOne();
+        return res.json({ message: 'Room deleted' });
+    } catch {
+        return res.status(400).json({ error: 'Can not delete' });
+    }
 };
 
-//delete room
-exports.remove = (req, res) => {
-    const room = req.room;
-    room.remove((err, data) => {
-        if (err) {
-            return res.status(400).json({
-                error: "Can not delete"
-            });
-        }
-        res.json({
-            message: "Room deleted"
-        });
-    });
+exports.list = async (req, res) => {
+    try {
+        return res.json(await Room.find().exec());
+    } catch {
+        return res.status(400).json({ error: 'Can not view' });
+    }
 };
 
-//display room
-exports.list = (req, res) => {
-    Room.find().exec((err, data) => {
-        if (err) {
-            return res.status(400).json({
-                error: "Can not view"
-            });
-        }
-        res.json(data);
-    });
+exports.update = async (req, res) => {
+    try {
+        const room = req.room;
+        room.name = req.body.name;
+        return res.json(await room.save());
+    } catch {
+        return res.status(400).json({ error: 'Can not update' });
+    }
 };
 
-//update room
-exports.update = (req, res) => {
-    const room = req.room;
-    room.name = req.body.name;
-    room.save((err, data) => {
-        if (err) {
-            return res.status(400).json({
-                error: "Can not update"
-            });
-        }
-        res.json(data);
-    });
+exports.orderById = async (req, res, next, id) => {
+    try {
+        req.room = await Room.findById(id).exec();
+    } catch {
+        return res.status(400).json({ error: 'Room does not exist' });
+    }
+    if (!req.room) return res.status(400).json({ error: 'Room does not exist' });
+    return next();
 };
 
-//get room by ID
-exports.orderById = (req, res, next, id) => {
-    Room.findById(id).exec((err, room) => {
-        if (err || !room) {
-            return res.status(400).json({
-                error: "Room does not exist"
-            });
-        }
-        req.room = room;
-        next();
-    });
+exports.getOrderById = (req, res) => {
+    return Room.findById(req.params.categoryId)
+        .then(room => res.json(room))
+        .catch(() => res.status(400).json('Error finding room'));
 };
-
-exports.getOrderById=(req,res)=>{
-    Room.findById(req.params.categoryId)
-        .then(room=>res.json(room))
-        .catch(err=>res.status(400).json('Error'+ err));
-}
